@@ -7,6 +7,7 @@
 {
   environment.systemPackages = [
     pkgs.brave
+    pkgs.ffmpeg
     pkgs.infisical
     pkgs.nodejs
     pkgs.pnpm
