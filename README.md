@@ -11,4 +11,8 @@ nix develop                                     # install the same checks as git
 
 Config lives in `modules/`: `darwin.nix` (system), `homebrew.nix` (apps), `home.nix` (dotfiles).
 
+`claude-code` comes from [llm-agents.nix](https://github.com/numtide/llm-agents.nix), not nixpkgs, so it stays current.
+A GitHub Action opens update PRs for `llm-agents` daily and for the other inputs weekly.
+CI comments on each PR with the package versions it changes.
+
 Homebrew cleanup is `zap`: removing a cask deletes the app and its data on the next rebuild.

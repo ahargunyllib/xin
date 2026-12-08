@@ -1,4 +1,9 @@
-{ user, ... }:
+{
+  pkgs,
+  user,
+  llm-agents,
+  ...
+}:
 {
   home = {
     username = user;
@@ -15,7 +20,10 @@
     };
     btop.enable = true;
     bun.enable = true;
-    claude-code.enable = true;
+    claude-code = {
+      enable = true;
+      package = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+    };
     direnv = {
       enable = true;
       enableZshIntegration = true;
