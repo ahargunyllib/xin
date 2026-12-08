@@ -2,15 +2,21 @@ name: Update flake.lock
 
 on:
   schedule:
-    - cron: "0 2 * * 0" # Sundays 02:00 UTC
+    - cron: "0 2 * * *" # daily 02:00 UTC: llm-agents
+    - cron: "0 3 * * 0" # Sundays 03:00 UTC: everything else
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
+# PRs opened with GITHUB_TOKEN don't trigger CI, but workflow_dispatch does,
+# so each job starts CI on its branch after opening or updating the PR.
+
 jobs:
-  update:
+  llm-agents:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 2 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,5 +24,33 @@ jobs:
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - uses: DeterminateSystems/update-flake-lock@v29
+        id: update
         with:
+          inputs: llm-agents
+          branch: update-llm-agents
+          pr-title: "flake: update llm-agents"
+      - name: Run CI on the PR
+        if: contains(fromJSON('["created", "updated"]'), steps.update.outputs.pull-request-operation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref update-llm-agents
+
+  inputs:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 3 * * 0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: DeterminateSystems/update-flake-lock@v29
+        id: update
+        with:
+          # Every input except llm-agents. Add new inputs here.
+          inputs: nixpkgs nix-darwin nix-homebrew homebrew-core homebrew-cask home-manager git-hooks
           pr-title: "flake: update inputs"
+      - name: Run CI on the PR
+        if: contains(fromJSON('["created", "updated"]'), steps.update.outputs.pull-request-operation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref update_flake_lock_action

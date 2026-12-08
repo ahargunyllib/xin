@@ -28,6 +28,9 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # claude-code, updated daily. Keeps its own nixpkgs so cache.numtide.com hits.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
@@ -37,6 +40,7 @@
       nix-homebrew,
       home-manager,
       git-hooks,
+      llm-agents,
       ...
     }:
     let
@@ -80,7 +84,7 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "backup";
-              extraSpecialArgs = { inherit user; };
+              extraSpecialArgs = { inherit user llm-agents; };
               users.${user} = ./modules/home.nix;
             };
           }
