@@ -73,6 +73,11 @@
       enable = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
+      # Vite+ (`vp`) installs itself to ~/.local/share/vite-plus; its installer can't
+      # edit the read-only, home-manager-owned .zshrc, so load its env here.
+      initContent = ''
+        [ -f "$HOME/.config/vite-plus/env" ] && . "$HOME/.config/vite-plus/env"
+      '';
       shellAliases = {
         dr = "sudo darwin-rebuild switch --flake ~/xin#main";
         ssh = "TERM=xterm-256color ssh";
