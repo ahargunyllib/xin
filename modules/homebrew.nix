@@ -24,7 +24,6 @@
     taps = builtins.attrNames config.nix-homebrew.taps;
     brews = [ "mas" ];
     casks = [
-      "arc"
       "beekeeper-studio"
       "bruno"
       "ghostty"

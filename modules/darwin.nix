@@ -77,7 +77,7 @@
         autohide = true;
         mru-spaces = false;
         persistent-apps = [
-          "/Applications/Arc.app"
+          "/Applications/Bark.app"
           "/Applications/Spotify.app"
           "/Applications/Ghostty.app"
         ];
